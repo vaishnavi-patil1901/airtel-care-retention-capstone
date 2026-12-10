@@ -21,13 +21,23 @@ Plan-wise median imputation performed best, with a mean absolute error (MAE) of 
 - SHA-256 run 1: 45f820bf700b1b3e275ecadc8ef9cb3a7d402b99b164ec3e9ebd74bd51a7e7a5
 - SHA-256 run 2: 45f820bf700b1b3e275ecadc8ef9cb3a7d402b99b164ec3e9ebd74bd51a7e7a5
 
-## How to Run
+## How to Run Part A
 
-Run commands from the project root directory in the required project order.
+Run these commands from the project root directory in order:
 
-1. Install dependencies using `pip install -r requirements.txt`
-2. Generate synthetic data using `python generate_data.py`
-3. Run the Part A ingestion, cleaning, validation and imputation scripts as specified in the capstone instructions.
+1. Install dependencies:
+   `pip install -r requirements.txt`
+
+2. Generate synthetic data:
+   `python generate_data.py`
+
+3. Fetch ticket data and save the ingestion report:
+   `python part_a_ingest.py`
+
+4. Clean subscribers and generate the audit report:
+   `python part_a_clean.py`
+
+5. Check the output files in `data/clean/` and `outputs/`.
 
 ## Note
 
