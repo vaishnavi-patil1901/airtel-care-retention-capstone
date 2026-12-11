@@ -268,3 +268,29 @@ The coefficient for usage_change_pct is -0.9399. Higher usage change is associat
 
 These coefficients describe associations learned by the model. They do not prove that changing a feature will cause churn to increase or decrease. They also do not establish causal relationships between subscriber behaviour and churn.
 
+
+## Part E — Care Assistant
+
+### E1 — Validated Ticket Extraction and Retry Logic
+
+**Objective:** Extract structured information from support tickets using the offline mock LLM, validate the extracted fields, and measure how retries affect extraction quality.
+
+**Results (300 tickets evaluated):**
+
+| Maximum Attempts | Accepted | Rejected | Mean Attempts | Prompt Characters |
+|---|---:|---:|---:|---:|
+| 1 | 230 | 70 | 1.000000 | 142769 |
+| 2 | 293 | 7 | 1.233333 | 183140 |
+| 3 | 293 | 7 | 1.256667 | 187205 |
+
+- Accepted tickets with 2 attempts: 293
+- Issue type agreement: 1.0 (100%)
+- Increasing retries from 1 to 2 substantially improved accepted extractions.
+- Increasing retries from 2 to 3 did not improve the accepted count in this experiment.
+
+**Generated outputs:**
+- `outputs/extraction_tradeoff.csv`
+- `outputs/extraction_results.csv`
+- `outputs/prompt_cleaning.json`
+- `outputs/extraction_quality.json`
+
