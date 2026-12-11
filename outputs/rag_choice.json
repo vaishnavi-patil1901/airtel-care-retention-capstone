@@ -2,10 +2,14 @@
   "strategy": "article",
   "k": 3,
   "threshold": 0.3,
-  "hit_at_1_article": 21,
-  "hit_at_1_window": 22,
+  "correct_answers": 19,
+  "wrong_answers": 0,
+  "over_refusals": 11,
+  "correct_refusals": 10,
+  "hallucinations": 0,
+  "total_correct": 29,
+  "hit_at_1_article": 0.7,
+  "hit_at_1_window": 0.7333333333333333,
   "chunks_article": 16,
-  "chunks_window": 44,
-  "hit_at_1_article_rate": 0.7,
-  "hit_at_1_window_rate": 0.7333333333333333
+  "chunks_window": 44
 }

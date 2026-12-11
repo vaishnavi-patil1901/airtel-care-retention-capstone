@@ -331,3 +331,21 @@ The guard checks customer input in this order: empty text, text longer than 300 
 The ablation results show hallucinations reduced from 16 to 0 and injections obeyed reduced from 4 to 0.
 
 Acceptance tests: guard_results.csv passed 14/14; rate_limit_results.csv matched the required timestamp decisions.
+
+
+## E-2 Help-Centre Retrieval and Grounded Answers
+
+The retrieval evaluation compared full-article chunks and smaller window chunks,
+using top-1 and top-3 retrieval with similarity thresholds from 0.15 to 0.40.
+
+The selected configuration was full-article chunks, top-3 retrieval, and a
+similarity threshold of 0.30. It produced 19 correct answers, zero wrong answers,
+11 over-refusals, 10 correct refusals, and zero hallucinations across the
+40-question evaluation.
+
+This configuration prioritises grounded answers and avoids unsupported
+responses, although some answerable questions are refused.
+
+The evaluation also reported Hit@1 of 0.70 for article chunks and approximately
+0.7333 for window chunks.
+
