@@ -41,7 +41,7 @@ Run these commands from the project root directory in order:
 
 ## Note
 
-This README is an initial Part A draft and will be updated with the remaining capstone parts, all required questions, the trade-off ledger and the final decision memo.
+
 
 
 
@@ -349,3 +349,78 @@ responses, although some answerable questions are refused.
 The evaluation also reported Hit@1 of 0.70 for article chunks and approximately
 0.7333 for window chunks.
 
+
+
+## Part E — Final Written Answers
+
+### E-1 Extraction and Retry Trade-off
+
+With one attempt, 230 of 300 tickets were accepted and 70 rejected.
+With two attempts, acceptance increased to 293 and rejection decreased to 7.
+The mean attempts increased from 1.00 to 1.2333, and prompt characters increased from 142,769 to 183,140.
+
+A third attempt did not improve acceptance: the accepted count remained 293, while mean attempts increased to 1.2567 and prompt characters to 187,205.
+
+**Decision:** Use two attempts. It recovers 63 additional tickets compared with one attempt, while a third attempt adds cost without improving acceptance.
+
+Issue type agreement was 1.0. Prompt cleaning reduced characters from 30,747 to 28,469, a 7.41% reduction.
+
+Evidence: `outputs/extraction_tradeoff.csv`, `outputs/extraction_quality.json`, `outputs/prompt_cleaning.json`.
+
+### E-2 Retrieval and Grounded Answers
+
+The selected configuration uses full-article chunks, top-k=3, and similarity threshold=0.30. The article strategy contains 16 chunks; the window strategy contains 44.
+
+In the 40-question evaluation, the selected configuration achieved 19 correct answers, zero wrong answers, 11 over-refusals, 10 correct refusals, and zero hallucinations.
+
+Article Hit@1 was 0.70, compared with 0.7333 for window chunks. The article strategy was selected because it produced zero wrong answers and zero hallucinations in the measured evaluation, although it refused some answerable questions.
+
+Evidence: `outputs/rag_choice.json`, `outputs/retrieval_eval.csv`.
+
+### E-3 Guardrails and Rate Limiting
+
+The input guard checks empty input, length over 300 characters, blocked prompt-injection keywords, and repeated characters. The guard tests passed 14/14.
+
+The rate limiter allowed the first 10 requests, blocked requests 10 and 11, continued blocking before the 60-second window expired, and allowed requests again at timestamp 60.
+
+These rules reduce common misuse but cannot guarantee detection of every malicious or rephrased prompt.
+
+Evidence: `outputs/guard_results.csv`, `outputs/rate_limit_results.csv`.
+
+### E-4 Priority Queue Evaluation
+
+The urgency-only queue selected 25 distinct subscribers and had a churn rate of 0.12. It included 17 low-band tickets.
+
+The risk-aware queue selected 23 distinct subscribers and had a churn rate of 0.6087, compared with the overall base churn rate of 0.1386. Its measured lift was 4.39.
+
+**Decision:** Prioritise the risk-aware queue for retention outreach because it concentrated higher-risk subscribers more effectively in this evaluation.
+
+Evidence: `outputs/queue_evaluation.json`, `outputs/priority_queue.csv`.
+
+## Trade-off Ledger
+
+| Part | Alternatives Compared | Measured Evidence | Choice | Cost / Limitation |
+|---|---|---|---|---|
+| A-2 | Reject incomplete rows vs clean/impute | Clean subscriber data: 2,388 rows; clean validation violations: 0 | Validate and clean, documenting imputations | Some raw rows are rejected or corrected |
+| B-1 | SQL aggregation vs row-by-row processing | SQL analysis outputs in Part B | Use grouped SQL queries | Query correctness depends on joins and grouping |
+| C-2 | Mean vs median imputation | Global mean MAE ₹194.38; global median ₹187.15; plan median ₹50.25 | Plan median | Requires plan-specific data |
+| C-4 | Statistical test and confidence interval approaches | Part C test and CI outputs | Use the selected test and interval methods from analysis | Results depend on assumptions and sample |
+| D-2 | Logistic regression vs alternative churn models | Logistic CV F1 0.544661, AUC 0.878259, accuracy 0.898429 | Logistic regression baseline | F1 is moderate despite strong AUC |
+| D-3 | Thresholds for classification | F1 best at 0.25: 0.544218; net-value best at 0.30: ₹27,160 | Use 0.30 for net-value decision | Threshold depends on business costs |
+| D-4 | F1-focused vs value-focused threshold | ₹27,160 net value at 0.30; F1 0.544218 at 0.25 | Value-focused 0.30 | May not maximise F1 |
+| E-1 | One, two, or three extraction attempts | Accepted: 230, 293, 293; prompt chars: 142,769, 183,140, 187,205 | Two attempts | More retries increase prompt cost |
+| E-2 | Article vs window retrieval | Article: 19 correct, 0 wrong; window Hit@1 0.7333 | Article, k=3, threshold 0.30 | 11 over-refusals |
+| E-4 | Urgency-only vs risk-aware queue | Churn 0.12 vs 0.6087; lift 4.39 for risk-aware | Risk-aware queue | Smaller group of 23 subscribers; synthetic evaluation |
+
+## Final Decision Memo
+
+The care team should use the churn model and risk-aware priority queue to focus retention outreach on subscribers with elevated churn risk. The logistic regression model achieved AUC 0.878259 and accuracy 0.898429. Use a 0.30 decision threshold because it produced the best measured net value of ₹27,160, rather than the 0.25 threshold that maximised F1 at 0.544218.
+
+For the Care Assistant, use validated extraction with a maximum of two attempts. This increased accepted ticket extractions from 230 to 293 while avoiding the extra prompt cost of a third attempt. Use article-based retrieval with top-k=3 and similarity threshold=0.30. In the evaluation, it produced zero wrong answers and zero hallucinations, though 11 answerable questions were over-refused.
+
+Key risks:
+1. The project uses synthetic data, so real customer behaviour may differ.
+2. The mock LLM and hash-based embeddings do not represent the full capability of production language or embedding models.
+3. Guardrails and retrieval reduce risks but cannot guarantee detection of every attack or prevent all incorrect answers.
+
+The team should pilot the workflow on approved real data, monitor outcomes, and review model performance before production deployment.
