@@ -42,3 +42,69 @@ Run these commands from the project root directory in order:
 ## Note
 
 This README is an initial Part A draft and will be updated with the remaining capstone parts, all required questions, the trade-off ledger and the final decision memo.
+
+
+
+# PART B — SQL ANALYSIS
+
+## Overview
+Part B uses SQLite to query and analyze the cleaned Airtel subscriber,
+support ticket, plan, and monthly usage datasets.
+
+## SQL Queries Completed
+- Q01: Filtering
+- Q02: Aggregation
+- Q03: Plan analysis using LEFT JOIN
+- Q04: Idle agent analysis
+- Q05: Set operations
+- Q06: Billing and resolution analysis
+- Q07: Ranking subscribers by city
+- Q08: Monthly usage trends
+- Q09: Subscriber feature dataset
+
+## Q09 Subscriber Features
+The Q09 query combines subscriber, plan, ticket, and monthly usage
+information into a subscriber-level feature dataset.
+
+Output file:
+outputs/subscriber_features.csv
+
+Verified output:
+- Rows: 2388
+- Columns: 15
+
+## SQL Output Files
+- outputs/sql_q01_filter.csv
+- outputs/sql_q02_aggregation.csv
+- outputs/sql_q03_plan_leftjoin.csv
+- outputs/sql_q04_idle_agents.csv
+- outputs/sql_q05_set_operations.csv
+- outputs/sql_q06_billing_resolution_above_average.csv
+- outputs/sql_q07_top_per_city.csv
+- outputs/sql_q08_usage_trend.csv
+- outputs/subscriber_features.csv
+
+## Part B Status
+Q01 through Q09 have been executed.
+Q09 output has been verified with 2388 rows and 15 columns.
+
+
+## Part B — Written Answers
+
+### B-1. SQL Engine Trade-off
+
+For the current dataset, pandas and DuckDB queries ran very quickly. However, this small dataset does not represent the performance of 100 million rows.
+
+For a large nightly analytical job, I would consider DuckDB because it is designed for analytical SQL workloads. I would benchmark it with realistic data before making the final choice. SQLite is useful for lightweight relational storage, while pandas is convenient for data analysis but can become limited by memory.
+
+In Q05, UNION ALL returned 1501 rows, while UNION returned 1261 distinct rows. UNION ALL keeps duplicates, whereas UNION removes duplicates. The difference is 240 rows.
+
+### B-2. Constraint Tests
+
+- fk_unknown_plan: Prevents subscribers from using a plan that does not exist.
+- pk_duplicate: Prevents duplicate subscriber IDs.
+- unique_phone: Prevents multiple subscribers from having the same phone number.
+- not_null_name: Ensures a subscriber name is provided.
+- fk_unknown_subscriber: Prevents tickets from referencing subscribers who do not exist.
+
+These constraints help maintain accurate customer records, reliable joins, and trustworthy reporting.

@@ -1,0 +1,7 @@
+query,engine,rows_sql,rows_other,match
+Q02,pandas,8,8,True
+Q03,pandas,8,8,True
+Q05,pandas,4,4,True
+Q07,pandas,24,24,True
+Q07,duckdb,24,24,True
+Q08,pandas,2388,2388,True
