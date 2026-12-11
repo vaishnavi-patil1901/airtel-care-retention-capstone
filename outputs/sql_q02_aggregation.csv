@@ -1,0 +1,9 @@
+city,subscriber_count,avg_monthly_charges,max_monthly_charges
+Delhi,450,653.49,1349.0
+Bengaluru,416,640.32,1349.0
+Mumbai,396,626.95,1349.0
+Chennai,274,654.0,1349.0
+Hyderabad,266,677.5,1349.0
+Kolkata,224,653.33,1349.0
+Pune,218,650.28,1349.0
+Jaipur,144,652.75,1349.0
