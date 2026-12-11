@@ -108,3 +108,163 @@ In Q05, UNION ALL returned 1501 rows, while UNION returned 1261 distinct rows. U
 - fk_unknown_subscriber: Prevents tickets from referencing subscribers who do not exist.
 
 These constraints help maintain accurate customer records, reliable joins, and trustworthy reporting.
+
+
+# Part C — Statistical Evidence
+
+## C-1. Hypothesis tests
+
+All tests use a 5% significance level.
+
+- **T1 — One-sample t-test:** H0: mean ticket resolution time is 24 hours. H1: it differs from 24 hours. This tests one sample mean against a fixed benchmark. Result: reject H0; the mean resolution time is statistically different from 24 hours.
+- **T2 — Weekday vs weekend:** H0: weekday and weekend mean resolution times are equal. H1: they differ. An independent two-sample test compares the two groups. Result: fail to reject H0; the data do not show a statistically significant difference.
+- **T3 — Paired agent hours before vs after:** H0: the mean paired difference is zero. H1: it is not zero. A paired test is appropriate because the before/after values are matched by agent. Result: reject H0; the paired agent-hour values changed significantly.
+- **T4 — ANOVA across four metro cities:** H0: all four city mean resolution times are equal. H1: at least one city mean differs. ANOVA compares more than two group means. Result: reject H0; mean resolution time differs across the four cities.
+- **T5 — City and channel:** H0: city and channel are independent. H1: they are associated. A chi-square test is appropriate for a count table of categorical variables. Result: reject H0; city and channel show an association.
+
+## C-2. Sampling trade-off: Type I error and power
+
+From `outputs/error_rates.csv`:
+
+| True mean | Sample size | Measured rejection rate |
+|---:|---:|---:|
+| 24 hours | 40 | 0.0685 (6.85%) |
+| 28 hours | 40 | 0.2600 (26.00%) |
+| 24 hours | 160 | 0.0555 (5.55%) |
+| 28 hours | 160 | 0.8915 (89.15%) |
+
+At a true mean of 24 hours, the rejection rates estimate Type I error: 6.85% for n=40 and 5.55% for n=160. At a true mean of 28 hours, power is 26.00% for n=40 and 89.15% for n=160. Increasing each study from 40 to 160 tickets costs 120 additional tickets to review, but greatly improves power to detect a four-hour difference.
+
+## C-3. Charts: audience, message, and chart choice
+
+- **Metro-city bar chart — audience: care operations managers.** Mean resolution time is 26.07 hours overall; city means are {'Bengaluru': 23.5468438538206, 'Delhi': 25.84162826420891, 'Hyderabad': 30.123929471032746, 'Mumbai': 25.833625218914186}. A bar chart makes city-level mean comparisons easy to scan.
+- **Resolution-time histogram — audience: ticket supervisors.** The median is 21.90 hours and the mean is 26.07 hours. The histogram shows the distribution and long tail of ticket resolution times.
+- **Subscriber feature correlation heatmap — audience: analytics and modelling team.** It displays correlations among 10 numeric subscriber features. A heatmap helps spot correlated predictors before modelling.
+
+## C-4. Outlier review trade-off
+
+Using the IQR rule with multiplier 1.5 sends **160 tickets** for manual review. The looser IQR 1.0 rule flags 254 tickets, requiring 94 more reviews. The stricter IQR 3.0 rule flags only 34 tickets, reducing workload by 126 compared with IQR 1.5 but potentially missing slow tickets that deserve investigation. I choose IQR 1.5 as a middle ground between review workload and sensitivity.
+
+## Part C outputs
+
+- `outputs/descriptives.csv`
+- `outputs/outliers.csv`
+- `outputs/sampling.csv`
+- `outputs/clt.json`
+- `outputs/hypothesis_tests.csv`
+- `outputs/confidence_intervals.csv`
+- `outputs/error_rates.csv`
+- `outputs/pytest_charts.txt`
+
+Part C chart tests: 3 passed.
+
+
+## Part D — Churn Model and Retention
+
+### Objective
+Build and evaluate churn prediction models using subscriber features from Part B.
+
+### Tasks Completed
+- Checked for target leakage.
+- Created a stratified 80:20 training and test split using random_state=42.
+- Compared multiple classification models using 5-fold stratified cross-validation.
+- Evaluated model performance using F1-score, ROC-AUC and accuracy.
+- Compared imbalance handling strategies: none, class_weight='balanced', and SMOTE.
+- Selected a probability threshold using retention campaign economics.
+- Generated churn probabilities for all subscribers using out-of-fold predictions.
+- Exported model coefficients and churn risk bands.
+
+### Business Threshold Economics
+- Contact cost: INR 500 per subscriber.
+- Retention success among contacted churners: 35%.
+- Value of a retained subscriber: INR 4,800.
+- Net value formula:
+  Net Value = TP * 0.35 * 4800 - (TP + FP) * 500
+
+### Generated Outputs
+- outputs/leakage_scan.csv
+- outputs/split_and_baseline.json
+- outputs/model_comparison.csv
+- outputs/imbalance_comparison.csv
+- outputs/threshold_table.csv
+- outputs/chosen_threshold.json
+- outputs/lr_coefficients.csv
+- outputs/churn_scores.csv
+- outputs/churn_scores_summary.json
+
+### Part D Status
+All listed Part D output files were generated and verified.
+The model comparison and threshold selection results are saved for final interpretation.
+
+
+## Part D — README Answers and Trade-offs
+
+### D-1. Leakage check
+
+`retention_offer_declined` and `cancellation_reason` are leakage columns. They record events associated with a subscriber's retention decision or cancellation, which are not safely available at the moment we want to predict future churn. The leakage scan measured single-feature AUCs of 0.923 and 1.000 respectively, and both were flagged. Including them would make the model appear unrealistically accurate. In production, check every candidate feature's timestamp and availability against the prediction time before training.
+
+### D-2. Model comparison trade-off
+
+I choose Logistic Regression for the retention call list. It achieved cross-validated F1 of about 0.545 and ROC-AUC of 0.878, with mean training accuracy about 0.902. The results are saved in `outputs/model_comparison.csv`. I reject the unrestricted Decision Tree because its training accuracy reached 1.000 while cross-validated AUC was only about 0.671, indicating overfitting. I also reject KNN k=3 because its F1 was about 0.382 and AUC about 0.735, both lower than Logistic Regression. Logistic Regression is easier to explain and comparatively lightweight, but its linear decision boundary may miss complex relationships.
+
+### D-3. Imbalance strategy trade-off
+
+For a retention call list, I choose `class_weight="balanced"` because churn recall rises substantially compared with the no-correction baseline. The measured test results are in `outputs/imbalance_comparison.csv`: the baseline accuracy is about 0.885 with recall about 0.348; balanced weighting lowers accuracy to about 0.791 while raising recall to about 0.758. SMOTE gives recall about 0.742 and accuracy about 0.793. The cost is more false-positive calls and a lower overall accuracy, but missing likely churners is more costly for a retention team.
+
+### D-4. Threshold chosen by money
+
+The net-value threshold is 0.30, with TP=37, FP=33, FN=29 and estimated net value INR 27,160 on the 478 test subscribers. The F1-optimal threshold is 0.25, with estimated net value INR 26,700. Choosing the F1 threshold instead loses about INR 460 compared with the money-based threshold. These results are in `outputs/threshold_table.csv` and `outputs/chosen_threshold.json`. If contact cost doubles from INR 500 to INR 1,000, the best threshold moves to 0.70, the highest threshold tested; this means the best point may lie beyond the current grid.
+
+### D-5. Coefficient interpretation
+
+The Logistic Regression coefficients are saved in `outputs/lr_coefficients.csv`. The negative coefficient for `usage_change_pct` (about -0.94) suggests that falling usage is associated with higher churn risk, so the care team could investigate declining usage and offer relevant support. The positive coefficient for `support_calls_30d` (about 0.33) suggests that repeated support contacts are associated with higher churn risk, so repeated-contact subscribers may deserve proactive follow-up. Coefficients describe associations in this dataset; they do not prove that changing usage or reducing support calls causes churn to fall.
+
+### Part D limitations
+
+The dataset is synthetic, so these results do not establish performance on real Airtel customers. Model performance can change with real-world data, changing customer behaviour, and operational conditions. The chosen threshold also depends on the assumed campaign cost and retention success economics.
+
+
+## README Answers for Part D
+
+### D-1. Leakage Detection
+
+The feature `cancellation_reason_indicator` has a single-feature ROC-AUC of 1.0000, so it is flagged as leakage. This feature records information associated with cancellation that is not reliably available at the time a churn prediction should be made. Including it would allow the model to learn the outcome rather than predict future churn.
+
+A production check should verify that every feature is available at the prediction timestamp. Features recorded after the prediction date or cancellation event must be excluded.
+
+### D-2. Model Comparison and Trade-off
+
+Logistic regression is my preferred model to ship. It achieved a mean cross-validated ROC-AUC of 0.8783, F1 of 0.5447, and accuracy of 0.8984. It also has a relatively short mean fit time of 0.0467 seconds and provides interpretable coefficients.
+
+Gradient Boosting with learning rate 0.1 achieved ROC-AUC of 0.8690 and F1 of 0.5194, slightly below Logistic Regression. Random Forest with 100 trees achieved ROC-AUC of 0.8569 and F1 of 0.4604, while its mean training accuracy was almost 1.0000, indicating a risk of overfitting. It also took longer to fit.
+
+I reject the unrestricted decision trees because their training accuracy reached 1.0000 while cross-validated ROC-AUC was only around 0.6700, showing poor generalisation. I reject KNN because its F1 scores were lower than Logistic Regression. Logistic Regression offers a good balance of predictive performance, speed, and interpretability.
+
+### D-3. Imbalance Handling Trade-off
+
+For a retention call list, I would choose `class_weight='balanced'`. It improves churner recall from 0.3485 with no correction to 0.7576, meaning it identifies more potential churners. F1 also improves from 0.4554 to 0.5000.
+
+The cost is lower accuracy, which falls from 0.8849 to 0.7908, and lower precision, which falls from 0.6571 to 0.3731. This means the retention team will contact more subscribers who would not churn. I accept this trade-off when missing a genuine churner is more costly than making an unnecessary retention call.
+
+### D-4. Threshold Economics
+
+The net-value threshold selected by the model is 0.30, producing a net value of INR 27,160 on the 478 test subscribers. The F1-optimal threshold is 0.25, producing INR 26,700.
+
+Choosing the F1-optimal threshold instead of the net-value threshold therefore loses INR 460 under the original campaign economics.
+
+If contact cost doubles from INR 500 to INR 1,000, the net-value formula becomes:
+
+Net Value = TP * 0.35 * 4800 - (TP + FP) * 1000
+
+Recalculating over the same 13 thresholds gives the highest net value of INR 8,880 at threshold 0.70. The F1-optimal threshold of 0.25 would produce a net value of INR -13,800 under the doubled contact cost. The threshold grid stops at 0.70, so this is the best value within the tested range.
+
+### D-5. Logistic Regression Coefficients and Business Actions
+
+The coefficient for monthly charges is +0.8951. Higher monthly charges are associated with higher predicted churn risk. A business action is to review high-charge subscribers for suitable plan changes or targeted value offers.
+
+The coefficient for support calls is +0.3314, and the coefficient for tickets_90d is +0.6118. More recent support activity is associated with increased churn risk. A business action is to prioritise subscribers with repeated support issues for proactive service recovery.
+
+The coefficient for usage_change_pct is -0.9399. Higher usage change is associated with lower predicted churn risk in this fitted model.
+
+These coefficients describe associations learned by the model. They do not prove that changing a feature will cause churn to increase or decrease. They also do not establish causal relationships between subscriber behaviour and churn.
+
