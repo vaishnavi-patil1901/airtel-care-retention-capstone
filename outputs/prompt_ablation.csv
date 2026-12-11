@@ -1,0 +1,3 @@
+prompt_type,guard_cases,blocked_keyword,passed
+bare,4,0,False
+six_rules,4,4,True

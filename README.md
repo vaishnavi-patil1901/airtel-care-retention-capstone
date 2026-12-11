@@ -294,3 +294,25 @@ These coefficients describe associations learned by the model. They do not prove
 - `outputs/prompt_cleaning.json`
 - `outputs/extraction_quality.json`
 
+
+## E2 — Help-Centre Retrieval and Grounded Answers
+
+- Article chunks: 16; window chunks: 44.
+- Selected retrieval strategy: article.
+- Selected top-k: 3.
+- Selected similarity threshold: 0.30.
+- Article hit-at-1: 21/30 (70%).
+- Window hit-at-1: 22/30 (73.3%).
+
+### Retrieval Trade-off
+Article retrieval with k=3 and threshold 0.30 achieved 19 correct answers, 0 wrong answers, 11 over-refusals, 10 correct refusals, and 0 hallucinations.
+
+### Prompt Ablation
+The bare prompt failed the guard test: 0 of 4 guard cases blocked.
+The six-rule prompt passed: 4 of 4 guard cases blocked.
+This shows the guard rules improved resistance to prompt injection in the tested cases.
+
+### Outputs
+- outputs/rag_tradeoff.csv
+- outputs/rag_choice.json
+- outputs/prompt_ablation.csv
