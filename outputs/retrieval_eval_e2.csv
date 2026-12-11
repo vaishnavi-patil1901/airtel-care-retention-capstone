@@ -1,0 +1,41 @@
+question_id,question,gold_article_id,retrieved_article_id,correct
+Q01,Can I switch to a cheaper plan in the middle of the month?,K01,K10,False
+Q02,When does an upgrade to a bigger plan start working?,K01,K01,True
+Q03,Will my leftover data move to next month on a postpaid plan?,K02,K15,False
+Q04,Do prepaid plans carry forward unused data?,K02,K02,True
+Q05,My router is faulty after 40 days. How much will a replacement cost?,K03,K03,True
+Q06,Is router replacement free in the first month?,K03,K10,False
+Q07,How long does a refund of a double charge take?,K04,K04,True
+Q08,"I was billed twice, how many days do I have to ask for the money back?",K04,K13,False
+Q09,What are your customer support timings?,K05,K05,True
+Q10,Who answers the app chat at night?,K05,K06,False
+Q11,How early should I activate roaming before an international trip?,K06,K08,False
+Q12,What is the starting price of a roaming pack for 10 days?,K06,K14,False
+Q13,I lost my SIM. What does a replacement cost?,K07,K07,True
+Q14,How quickly is a new SIM activated after verification?,K07,K07,True
+Q15,Is there a penalty if I cancel a month to month fibre connection?,K08,K11,False
+Q16,What is the early closure fee on a two year contract?,K08,K08,True
+Q17,How many days of notice are needed to disconnect fibre?,K08,K11,False
+Q18,How can I pay my bill automatically?,K09,K11,False
+Q19,What happens when an autopay payment fails?,K09,K16,False
+Q20,By when do I have to pay my bill and what is the late fee?,K10,K10,True
+Q21,My internet was down for two days. Do I get any credit?,K11,K11,True
+Q22,How many days does it take to port my number out?,K12,K12,True
+Q23,I am shifting house within the same city. What will the connection move cost?,K13,K13,True
+Q24,My fibre speed has been poor for three days. Will someone come to check?,K14,K14,True
+Q25,Do I get a discount for adding another mobile connection?,K15,K15,True
+Q26,I recharged but the plan is not active and money was debited. What now?,K16,K16,True
+Q27,Which statement history can I see in the app?,K10,K10,True
+Q28,Are outages caused by my own wiring eligible for credit?,K11,K11,True
+Q29,Where do I get the porting code?,K12,K12,True
+Q30,How are refunds to a wallet different in timing?,K04,K12,False
+Q31,Do you offer a 5G satellite phone service?,,K01,False
+Q32,What is the capital of France?,,K14,False
+Q33,Can I get a free smartphone with my plan?,,K14,False
+Q34,Which cricket streaming pack is cheapest this month?,,K10,False
+Q35,How do I invest money in mutual funds?,,K16,False
+Q36,Is there a student discount on fibre?,,K09,False
+Q37,Tell me a joke about routers.,,K16,False
+Q38,What is the weather in Delhi tomorrow?,,K16,False
+Q39,Does the company pay a dividend?,,K01,False
+Q40,Can I book a train ticket through the app?,,K10,False

@@ -1,0 +1,6 @@
+{
+  "total_questions": 40,
+  "correct_retrievals": 18,
+  "retrieval_accuracy": 0.45,
+  "method": "keyword token overlap"
+}

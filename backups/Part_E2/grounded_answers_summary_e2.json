@@ -1,0 +1,7 @@
+{
+  "total_questions": 40,
+  "grounded_answers": 40,
+  "ungrounded_answers": 0,
+  "answer_source": "Retrieved knowledge-base article text",
+  "hallucination_policy": "Do not invent answers outside retrieved article content"
+}
